@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODAyOTU0Njg0Njc4ODUxNDQ2MSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzIzMjY0NjU1N2M2NDk0YjFfaW5kZXguaHRtbC04MTUifSwiZXhwIjoxNzk2OTEzNjk3LCJpYXQiOjE3OTY5MTAwOTcsImFsZyI6IlJTMjU2In0.jCV8KFKS73i48h7CTibMBldlGrYb6zuddGGUQH9rNtFFyzZ7vII_oNyRAj5ZbsKJvclz5GuS3DefeewJJOR1RgLHErJlIZY6Da9GqbAUsv88eTFddAlGdNX08xy_ZAgSj3fSZZW_4fkXbDZE6VRY6xTabNR8NrRQVheDDoszXcIMD6UvW9qkwSbmotaBwUw-_yI_rfU9e02llZtt8Lw5iWtr8rzuW5a9W-CiKdU5eCtDDIG8BaYNvVfcKpmFf3SL5Nc0fYqBbDnX6ARXkyaGEKERf1FKly0wTvtj24gTfHgrljMUUNTa_Q-gyfQqFxj23wjbdSoZgqWEHa3S0FI59w","c_232646557c6494b1_index.html-815")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zokirov Johongirbek Ilxomjonov | Andijon Davlat Unversetida Talaba 2-kurs</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#07070b',
+                            900: '#0a0a0f',
+                            800: '#12121a',
+                            700: '#1c1c28',
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 8s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -40px) scale(1.08)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.95)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid pattern background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(18, 18, 26, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(24, 24, 36, 0.7) 0%, rgba(15, 15, 22, 0.8) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px -10px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+
+        /* Typing cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #38bdf8;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Reveal animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.7s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.-inset-1{inset:-0.25rem}.inset-0{inset:0px}.-bottom-32{bottom:-8rem}.-left-24{left:-6rem}.-left-\[9px\]{left:-9px}.-right-24{right:-6rem}.-top-32{top:-8rem}.bottom-5{bottom:1.25rem}.left-0{left:0px}.left-1\/2{left:50%}.left-1\/3{left:33.333333%}.right-0{right:0px}.right-5{right:1.25rem}.top-0{top:0px}.top-1\.5{top:0.375rem}.top-1\/3{top:33.333333%}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-8{margin-left:2rem;margin-right:2rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-14{margin-bottom:3.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-5{margin-bottom:1.25rem}.ml-4{margin-left:1rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-96{height:24rem}.h-px{height:1px}.h-44{height:11rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-96{width:24rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes blob{0%{transform:translate(0px, 0px) scale(1)}33%{transform:translate(30px, -40px) scale(1.08)}66%{transform:translate(-20px, 20px) scale(0.95)}100%{transform:translate(0px, 0px) scale(1)}}.animate-blob{animation:blob 8s infinite}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-12{gap:3rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-2{border-left-width:2px}.border-t{border-top-width:1px}.border-cyan-500\/20{border-color:rgb(6 182 212 / 0.2)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400\/30{border-color:rgb(129 140 248 / 0.3)}.border-indigo-500\/20{border-color:rgb(99 102 241 / 0.2)}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/5{border-color:rgb(255 255 255 / 0.05)}.bg-dark-900{--tw-bg-opacity:1;background-color:rgb(10 10 15 / var(--tw-bg-opacity, 1))}.bg-amber-500\/80{background-color:rgb(245 158 11 / 0.8)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-dark-950{--tw-bg-opacity:1;background-color:rgb(7 7 11 / var(--tw-bg-opacity, 1))}.bg-dark-950\/70{background-color:rgb(7 7 11 / 0.7)}.bg-dark-950\/80{background-color:rgb(7 7 11 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/80{background-color:rgb(16 185 129 / 0.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/10{background-color:rgb(99 102 241 / 0.1)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/20{background-color:rgb(79 70 229 / 0.2)}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-400{--tw-gradient-from:#818cf8 var(--tw-gradient-from-position);--tw-gradient-to:rgb(129 140 248 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-400{--tw-gradient-from:#c084fc var(--tw-gradient-from-position);--tw-gradient-to:rgb(192 132 252 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-white\/10{--tw-gradient-from:rgb(255 255 255 / 0.1) var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 255 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500\/25{--tw-gradient-from:rgb(245 158 11 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-600\/30{--tw-gradient-from:rgb(8 145 178 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(8 145 178 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600\/30{--tw-gradient-from:rgb(5 150 105 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600\/30{--tw-gradient-from:rgb(79 70 229 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-pink-600\/25{--tw-gradient-from:rgb(219 39 119 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(219 39 119 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-violet-600\/30{--tw-gradient-from:rgb(124 58 237 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(124 58 237 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-cyan-400{--tw-gradient-to:rgb(34 211 238 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #22d3ee var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-cyan-500{--tw-gradient-to:rgb(6 182 212 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #06b6d4 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-blue-600\/20{--tw-gradient-to:rgb(37 99 235 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(37 99 235 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-indigo-600\/20{--tw-gradient-to:rgb(79 70 229 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(79 70 229 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-orange-600\/20{--tw-gradient-to:rgb(234 88 12 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(234 88 12 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-600\/20{--tw-gradient-to:rgb(147 51 234 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(147 51 234 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-rose-600\/20{--tw-gradient-to:rgb(225 29 72 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(225 29 72 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-teal-600\/20{--tw-gradient-to:rgb(13 148 136 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(13 148 136 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-600{--tw-gradient-to:#0891b2 var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-indigo-400{--tw-gradient-to:#818cf8 var(--tw-gradient-to-position)}.to-teal-300{--tw-gradient-to:#5eead4 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-16{padding-bottom:4rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pl-8{padding-left:2rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-24{padding-top:6rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/60{color:rgb(255 255 255 / 0.6)}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-25{opacity:0.25}.mix-blend-screen{mix-blend-mode:screen}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/25{--tw-shadow-color:rgb(99 102 241 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/25{--tw-shadow-color:rgb(79 70 229 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/30{--tw-shadow-color:rgb(79 70 229 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-dark-900{--tw-ring-opacity:1;--tw-ring-color:rgb(10 10 15 / var(--tw-ring-opacity, 1))}.blur{--tw-blur:blur(8px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-indigo-500\/30 *::selection{background-color:rgb(99 102 241 / 0.3)}.selection\:text-indigo-200 *::selection{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-500\/30::selection{background-color:rgb(99 102 241 / 0.3)}.selection\:text-indigo-200::selection{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-500\/50:hover{border-color:rgb(59 130 246 / 0.5)}.hover\:border-cyan-400\/50:hover{border-color:rgb(34 211 238 / 0.5)}.hover\:border-cyan-500\/50:hover{border-color:rgb(6 182 212 / 0.5)}.hover\:border-emerald-400\/50:hover{border-color:rgb(52 211 153 / 0.5)}.hover\:border-indigo-400\/50:hover{border-color:rgb(129 140 248 / 0.5)}.hover\:border-indigo-500\/50:hover{border-color:rgb(99 102 241 / 0.5)}.hover\:border-pink-500\/50:hover{border-color:rgb(236 72 153 / 0.5)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:from-indigo-500:hover{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-cyan-500:hover{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.hover\:text-blue-400:hover{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.hover\:text-cyan-400:hover{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.hover\:text-pink-400:hover{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-cyan-300:hover{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:ml-6{margin-left:1.5rem}.sm\:inline-flex{display:inline-flex}.sm\:h-20{height:5rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pl-10{padding-left:2.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:block{display:block}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-end{align-items:flex-end}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:mx-0{margin-left:0px;margin-right:0px}.lg\:max-w-none{max-width:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:justify-start{justify-content:flex-start}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-left{text-align:left}.lg\:text-3xl{font-size:1.875rem;line-height:2.25rem}.lg\:text-6xl{font-size:3.75rem;line-height:1}}</style></head>
+<body class="bg-dark-900 bg-grid selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-32 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl animate-blob"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 bg-cyan-500/15 rounded-full mix-blend-screen filter blur-3xl animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-emerald-500/15 rounded-full mix-blend-screen filter blur-3xl animate-blob" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center text-white font-mono font-bold text-lg shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                        <span id="nav-logo-initials">ZJ</span>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight text-white">
+                        <span id="nav-brand-name">Zokirov</span><span class="text-cyan-400">.uz</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#home" class="hover:text-white transition-colors" data-i18n="nav_home">Asosiy</a>
+                    <a href="#about" class="hover:text-white transition-colors" data-i18n="nav_about">Men haqimda</a>
+                    <a href="#skills" class="hover:text-white transition-colors" data-i18n="nav_skills">Ko'nikmalar</a>
+                    <a href="#projects" class="hover:text-white transition-colors" data-i18n="nav_projects">Loyihalar</a>
+                    <a href="#experience" class="hover:text-white transition-colors" data-i18n="nav_experience">Tajriba</a>
+                    <a href="#contact" class="hover:text-white transition-colors" data-i18n="nav_contact">Bog'lanish</a>
+                </nav>
+
+                <!-- Right Actions: Language Switcher & Mobile Menu Button -->
+                <div class="flex items-center gap-3">
+                    <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono font-medium text-slate-200 transition-all flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe" aria-hidden="true" class="lucide lucide-globe w-3.5 h-3.5 text-cyan-400"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                        <span id="current-lang-label">UZ</span>
+                    </button>
+
+                    <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-all shadow-lg shadow-indigo-600/25">
+                        <span data-i18n="nav_hire">Hamkorlik</span>
+                    </a>
+
+                    <!-- Mobile Hamburger -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-white/5 text-slate-300 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" aria-hidden="true" class="lucide lucide-menu w-6 h-6"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-white/10 px-4 pt-3 pb-6 space-y-2">
+            <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-white hover:bg-white/5" data-i18n="nav_home">Asosiy</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-white hover:bg-white/5" data-i18n="nav_about">Men haqimda</a>
+            <a href="#skills" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-white hover:bg-white/5" data-i18n="nav_skills">Ko'nikmalar</a>
+            <a href="#projects" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-white hover:bg-white/5" data-i18n="nav_projects">Loyihalar</a>
+            <a href="#experience" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-white hover:bg-white/5" data-i18n="nav_experience">Tajriba</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-indigo-400 hover:bg-white/5" data-i18n="nav_contact">Bog'lanish</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10">
+
+        <!-- 1. HERO SECTION -->
+        <section id="home" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Hero Text -->
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs sm:text-sm font-mono">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span data-i18n="hero_available">Yangi loyihalar uchun ochiqman</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-slate-400 font-mono text-sm sm:text-base" data-i18n="hero_greeting">Assalomu alaykum, men</p>
+                            <h1 id="hero-name" class="text-4xl sm:text-6xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">Zokirov Johongirbek Ilxomjonov</h1>
+                            <div class="text-xl sm:text-2xl lg:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 pt-1">
+                                <span id="typing-role" class="typing-cursor">Andijon Davlat Unversetida Talaba 2-kurs</span>
+                            </div>
+                        </div>
+
+                        <p id="hero-bio" class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">Zamonaviy veb-ilovalar, tezkor interfeyslar va samarali raqamli yechimlar yaratuvchi dasturchiman. Har bir loyihada toza kod, yuqori tezlik va mukammal foydalanuvchi tajribasiga e'tibor qarataman.</p>
+
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a href="#projects" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2">
+                                <span data-i18n="hero_cta_projects">Loyihalarimni ko'rish</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                            </a>
+                            <a href="#contact" class="px-6 py-3.5 rounded-xl glass hover:bg-white/10 text-white font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-4 h-4 text-cyan-400"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                                <span data-i18n="hero_cta_contact">Bog'lanish</span>
+                            </a>
+                        </div>
+
+                        <!-- Social Links -->
+                        <div class="flex items-center justify-center lg:justify-start gap-4 pt-4">
+                            <a id="social-github" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="p-3 rounded-xl glass hover:border-indigo-500/50 text-slate-400 hover:text-white transition-all">
+                                <i data-lucide="github" class="w-5 h-5"></i>
+                            </a>
+                            <a id="social-telegram" href="https://t.me/z_007_j_700" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="p-3 rounded-xl glass hover:border-cyan-500/50 text-slate-400 hover:text-cyan-400 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-5 h-5"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                            </a>
+                            <a id="social-linkedin" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="p-3 rounded-xl glass hover:border-blue-500/50 text-slate-400 hover:text-blue-400 transition-all">
+                                <i data-lucide="linkedin" class="w-5 h-5"></i>
+                            </a>
+                            <a id="social-instagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="p-3 rounded-xl glass hover:border-pink-500/50 text-slate-400 hover:text-pink-400 transition-all">
+                                <i data-lucide="instagram" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Visual: Interactive Code Card -->
+                    <div class="lg:col-span-5">
+                        <div class="relative mx-auto max-w-md lg:max-w-none">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500 rounded-2xl blur opacity-25"></div>
+                            <div class="relative glass-card rounded-2xl overflow-hidden shadow-2xl">
+                                <!-- Window Header -->
+                                <div class="flex items-center justify-between px-4 py-3 bg-dark-950/80 border-b border-white/5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                        <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                    </div>
+                                    <span class="text-xs font-mono text-slate-400">developer.config.ts</span>
+                                    <span class="text-xs font-mono text-emerald-400">● Online</span>
+                                </div>
+                                <!-- Code Body -->
+                                <div class="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
+                                    <div class="text-slate-400"><span class="text-indigo-400">const</span> <span class="text-cyan-300">developer</span> = {</div>
+                                    <div class="pl-4 text-slate-300">name: <span id="code-name" class="text-emerald-400">'Zokirov Johongirbek Ilxomjonov'</span>,</div>
+                                    <div class="pl-4 text-slate-300">role: <span id="code-role" class="text-emerald-400">'Andijon Davlat Unversetida Talaba 2-kurs'</span>,</div>
+                                    <div class="pl-4 text-slate-300">location: <span id="code-location" class="text-emerald-400">'O\'zbekiston'</span>,</div>
+                                    <div class="pl-4 text-slate-300">stack: [</div>
+                                    <div class="pl-8 text-amber-300">'React', 'Next.js', 'TypeScript',</div>
+                                    <div class="pl-8 text-amber-300">'TailwindCSS', 'Node.js', 'Git'</div>
+                                    <div class="pl-4 text-slate-300">],</div>
+                                    <div class="pl-4 text-slate-300">hardWorker: <span class="text-indigo-400">true</span>,</div>
+                                    <div class="pl-4 text-slate-300">problemSolver: <span class="text-indigo-400">true</span>,</div>
+                                    <div class="pl-4 text-slate-300">deployTarget: <span class="text-cyan-400">'Vercel Edge'</span></div>
+                                    <div class="text-slate-400">};</div>
+                                    <div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-500">
+                                        <span>UTF-8 • TypeScript</span>
+                                        <span class="text-cyan-400">Ready to build 🚀</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ABOUT & STATS SECTION -->
+        <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-cyan-400 font-mono text-sm tracking-wider uppercase" data-i18n="about_subtitle">01. Tanishuv</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1" data-i18n="about_title">Men haqimda</h2>
+                    </div>
+                    <div class="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent hidden md:block mx-8 mb-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- About Description -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white" data-i18n="about_heading">
+                            G'oyalarni real va samarali veb-mahsulotlarga aylantiraman
+                        </h3>
+                        <p id="about-text-1" class="text-slate-300 leading-relaxed text-sm sm:text-base" data-i18n="about_p1">
+                            Men zamonaviy veb-texnologiyalar yordamida biznes va startaplar uchun yuqori sifatli veb-saytlar, murakkab boshqaruv panellari (CRM/ERP) hamda Telegram botlar ishlab chiqaman.
+                        </p>
+                        <p id="about-text-2" class="text-slate-400 leading-relaxed text-sm sm:text-base" data-i18n="about_p2">
+                            Doimiy ravishda yangi texnologiyalarni o'rganish, kod sifatini oshirish va foydalanuvchilar uchun qulay interfeyslar yaratish mening asosiy maqsadimdir.
+                        </p>
+                        <div class="pt-3 flex flex-wrap gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium">Clean Architecture</span>
+                            <span class="px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-medium">Responsive UI/UX</span>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-medium">SEO &amp; Performance</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">2+</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-2 font-medium" data-i18n="stat_exp">Yillik tajriba</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">20+</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-2 font-medium" data-i18n="stat_projects">Tugallangan loyihalar</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">15+</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-2 font-medium" data-i18n="stat_tech">Texnologiyalar</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">100%</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-2 font-medium" data-i18n="stat_clients">Mijozlar mamnuniyati</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TECH STACK / SKILLS SECTION -->
+        <section id="skills" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-cyan-400 font-mono text-sm tracking-wider uppercase" data-i18n="skills_subtitle">02. Texnologiyalar</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1" data-i18n="skills_title">Texnik ko'nikmalar</h2>
+                    </div>
+                    <div class="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent hidden md:block mx-8 mb-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Frontend Card -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout" aria-hidden="true" class="lucide lucide-layout w-5 h-5"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Frontend</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">HTML5 / CSS3</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">Tailwind CSS</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">JavaScript (ES6+)</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">TypeScript</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">React.js</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-indigo-400/50 transition-colors">Next.js</span>
+                        </div>
+                    </div>
+
+                    <!-- Backend & Database Card -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="server" aria-hidden="true" class="lucide lucide-server w-5 h-5"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Backend &amp; DB</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">Node.js</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">Express.js</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">REST API</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">PostgreSQL</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">MongoDB</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-cyan-400/50 transition-colors">Telegram Bot API</span>
+                        </div>
+                    </div>
+
+                    <!-- Tools & Deployment Card -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="terminal" aria-hidden="true" class="lucide lucide-terminal w-5 h-5"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Tools &amp; Deploy</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Git &amp; GitHub</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Vercel</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Netlify</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Docker</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Figma</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200 hover:border-emerald-400/50 transition-colors">Linux / VPS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PROJECTS SHOWCASE SECTION -->
+        <section id="projects" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+                    <div>
+                        <span class="text-cyan-400 font-mono text-sm tracking-wider uppercase" data-i18n="projects_subtitle">03. Portfolio</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1" data-i18n="projects_title">Tanlangan loyihalar</h2>
+                    </div>
+
+                    <!-- Category Filter Buttons -->
+                    <div class="flex flex-wrap gap-2" id="project-filters">
+                        <button onclick="filterProjects('all')" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white transition-all" data-filter="all" data-i18n="filter_all">Barchasi</button>
+                        <button onclick="filterProjects('web')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition-all" data-filter="web" data-i18n="filter_web">Veb-ilovalar</button>
+                        <button onclick="filterProjects('ui')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition-all" data-filter="ui">Landing / UI</button>
+                        <button onclick="filterProjects('bot')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition-all" data-filter="bot">Telegram Bot</button>
+                    </div>
+                </div>
+
+                <!-- Projects Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-indigo-600/30 via-purple-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    web
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-bag" aria-hidden="true" class="lucide lucide-shopping-bag w-4 h-4"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://ecommerceplatforma.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                E-Commerce Platforma
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Zamonaviy onlayn do'kon: savatcha, to'lov tizimlari integratsiyasi va admin boshqaruv paneli.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Next.js</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">TypeScript</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Tailwind</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Stripe</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-cyan-600/30 via-blue-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    web
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bar-chart-3" aria-hidden="true" class="lucide lucide-bar-chart-3 w-4 h-4"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://oquvmarkazcrmtizimi.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                O'quv Markaz CRM Tizimi
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Talabalar davomati, to'lovlar nazorati va o'qituvchilar jadvalini boshqaruvchi veb-ilova.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">React</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Node.js</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">PostgreSQL</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Tailwind</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-emerald-600/30 via-teal-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    bot
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" class="lucide lucide-bot w-4 h-4"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://yetkazibberishtelegrambot.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                Yetkazib Berish Telegram Bot
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Telegram WebApp bilan integratsiya qilingan tezkor buyurtma berish va kuryer boshqaruv boti.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Node.js</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Telegram API</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">MongoDB</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-amber-500/25 via-orange-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    ui
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-4 h-4"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://saasstartuplandingpage.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                SaaS Startup Landing Page
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Yuqori konversiyali, animatsiyalarga boy va barcha qurilmalarga moslashuvchan zamonaviy sayt.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">HTML5</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Tailwind CSS</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">JavaScript</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-pink-600/25 via-rose-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    web
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cpu" aria-hidden="true" class="lucide lucide-cpu w-4 h-4"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://aichatyordamchiilova.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                AI Chat &amp; Yordamchi Ilova
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Sun'iy intellekt API asosida savollarga javob beruvchi va matn generatsiya qiluvchi platforma.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">React</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">OpenAI API</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Tailwind</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br from-violet-600/30 via-indigo-600/20 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    ui
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="code-2" aria-hidden="true" class="lucide lucide-code-2 w-4 h-4"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://portfolioblogshablon.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                Portfolio &amp; Blog Shablon
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                Dasturchilar uchun maxsus ishlab chiqilgan minimalist dark-mode portfolio shabloni.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">HTML</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Tailwind</span>
+                                
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">Vercel</span>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="#" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="#" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- 5. EXPERIENCE & EDUCATION TIMELINE -->
+        <section id="experience" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-cyan-400 font-mono text-sm tracking-wider uppercase" data-i18n="exp_subtitle">04. Yo'lim</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1" data-i18n="exp_title">Tajriba va Ta'lim</h2>
+                </div>
+
+                <div class="relative border-l-2 border-indigo-500/30 ml-4 sm:ml-6 space-y-10">
+                    <!-- Timeline Item 1 -->
+                    <div class="relative pl-8 sm:pl-10">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-dark-900"></span>
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="px-3 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 font-mono text-xs">2024 - Hozirgacha</span>
+                                <span class="text-xs text-slate-400 font-mono">Fullstack / Frontend</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white" data-i18n="exp_1_role">Freelance Web Developer</h3>
+                            <p class="text-sm text-cyan-400 mb-3">Mustaqil loyihalar &amp; Startaplar</p>
+                            <p class="text-slate-400 text-sm leading-relaxed" data-i18n="exp_1_desc">
+                                Mijozlar uchun zamonaviy veb-saytlar, e-commerce platformalar, CRM tizimlar va integratsiyalashgan Telegram botlar yaratish hamda Vercel/VPS serverlarga joylashtirish.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 2 -->
+                    <div class="relative pl-8 sm:pl-10">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan-400 ring-4 ring-dark-900"></span>
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs">2023 - 2024</span>
+                                <span class="text-xs text-slate-400 font-mono">Frontend Engineering</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white" data-i18n="exp_2_role">Frontend Dasturchi (Amaliyot &amp; Loyihalar)</h3>
+                            <p class="text-sm text-cyan-400 mb-3">IT Academy / Jamoaviy loyihalar</p>
+                            <p class="text-slate-400 text-sm leading-relaxed" data-i18n="exp_2_desc">
+                                React, TypeScript va Tailwind CSS yordamida murakkab foydalanuvchi interfeyslarini ishlab chiqish, REST API bilan ishlash va Git jamoaviy ish jarayonlarini o'zlashtirish.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 3 -->
+                    <div class="relative pl-8 sm:pl-10">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-emerald-400 ring-4 ring-dark-900"></span>
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs">2022 - 2023</span>
+                                <span class="text-xs text-slate-400 font-mono">Computer Science</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white" data-i18n="exp_3_role">Veb-dasturlash asoslari va Algoritmlar</h3>
+                            <p class="text-sm text-cyan-400 mb-3">O'quv markazi / Mustaqil ta'lim</p>
+                            <p class="text-slate-400 text-sm leading-relaxed" data-i18n="exp_3_desc">
+                                HTML5, CSS3, JavaScript, ma'lumotlar tuzilmasi va zamonaviy veb-dizayn tamoyillarini chuqur o'rganish.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. CONTACT SECTION -->
+        <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-cyan-400 font-mono text-sm tracking-wider uppercase" data-i18n="contact_subtitle">05. Aloqa</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mt-1" data-i18n="contact_title">Loyihangiz bormi? Bog'laning!</h2>
+                    <p class="text-slate-400 mt-3 max-w-xl mx-auto text-sm sm:text-base" data-i18n="contact_desc">
+                        Yangi g'oyalar, hamkorlik yoki ish takliflari bo'yicha istalgan vaqtda xabar yozishingiz mumkin.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Direct Contact Info -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- Telegram Card -->
+                        <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-5 h-5"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Telegram</div>
+                                    <div id="contact-tg-text" class="text-white font-semibold text-sm sm:text-base">@z_007_j_700</div>
+                                </div>
+                            </div>
+                            <button onclick="copyText('contact-tg-text')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all" title="Nusxa olish">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Email Card -->
+                        <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" aria-hidden="true" class="lucide lucide-mail w-5 h-5"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Email</div>
+                                    <div id="contact-email-text" class="text-white font-semibold text-sm sm:text-base">zokirovjohongir771@gmail.com</div>
+                                </div>
+                            </div>
+                            <button onclick="copyText('contact-email-text')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all" title="Nusxa olish">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Phone Card -->
+                        <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="phone" aria-hidden="true" class="lucide lucide-phone w-5 h-5"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400" data-i18n="contact_phone_label">Telefon</div>
+                                    <div id="contact-phone-text" class="text-white font-semibold text-sm sm:text-base">+998 930675151</div>
+                                </div>
+                            </div>
+                            <button onclick="copyText('contact-phone-text')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all" title="Nusxa olish">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Contact Form -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-8">
+                        <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1.5" data-i18n="form_name">Ismingiz</label>
+                                    <input type="text" required="" placeholder="Ali Valiyev" class="w-full px-4 py-3 rounded-xl bg-dark-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1.5" data-i18n="form_contact">Telegram yoki Email</label>
+                                    <input type="text" required="" placeholder="@username / email" class="w-full px-4 py-3 rounded-xl bg-dark-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5" data-i18n="form_message">Xabar matni</label>
+                                <textarea rows="4" required="" placeholder="Loyihangiz haqida qisqacha yozing..." class="w-full px-4 py-3 rounded-xl bg-dark-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors text-sm resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                                <span data-i18n="form_submit">Xabarni yuborish</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-4 h-4"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/5 py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© <span id="footer-year">2026</span> <span id="footer-name" class="text-slate-300 font-medium">Zokirov Johongirbek Ilxomjonov</span>. Barcha huquqlar himoyalangan.</p>
+            <p class="font-mono text-xs text-slate-500">Deployed on <span class="text-white">▲ Vercel</span></p>
+        </div>
+    </footer>
+
+    <!-- Floating Live Customizer Button (So the user can personalize & export their own Vercel-ready file!) -->
+    <button onclick="openCustomizer()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-xl shadow-indigo-600/30 flex items-center gap-2 border border-indigo-400/30 transition-all hover:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sliders" aria-hidden="true" class="lucide lucide-sliders w-4 h-4"><path d="M10 8h4"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M17 16h4"></path><path d="M19 12V3"></path><path d="M19 21v-5"></path><path d="M3 14h4"></path><path d="M5 10V3"></path><path d="M5 21v-7"></path></svg>
+        <span>O'zimga moslash</span>
+    </button>
+
+    <!-- Customizer Modal -->
+    <div id="customizer-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/75 backdrop-blur-sm hidden">
+        <div class="glass-card bg-dark-900 rounded-2xl max-w-lg w-full p-6 sm:p-7 border border-white/15 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-4 h-4"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Portfolioni o'zingizga moslang</h3>
+                </div>
+                <button onclick="closeCustomizer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 mt-5 text-sm">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Ism va Familiyangiz</label>
+                    <input id="edit-name" type="text" value="Ismingiz Familiyangiz" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Mutaxassisligingiz (Role)</label>
+                    <input id="edit-role" type="text" value="Frontend &amp; Fullstack Developer" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Qisqacha Bio</label>
+                    <textarea id="edit-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">Zamonaviy veb-ilovalar, tezkor interfeyslar va samarali raqamli yechimlar yaratuvchi dasturchiman.</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Telegram Username (@ bilan)</label>
+                        <input id="edit-tg" type="text" value="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">GitHub Havolasi</label>
+                        <input id="edit-github" type="text" value="https://github.com/username" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Email</label>
+                        <input id="edit-email" type="email" value="hello@developer.uz" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Telefon raqam</label>
+                        <input id="edit-phone" type="text" value="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-950 border border-white/10 text-white focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+                <button onclick="applyCustomization()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all">
+                    Saqlash va ko'rish
+                </button>
+                <button onclick="downloadCustomizedHTML()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                    <span>index.html yuklab olish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl glass border border-emerald-500/40 text-emerald-300 text-sm font-medium shadow-2xl transition-all duration-300 flex items-center gap-2 opacity-100">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle" aria-hidden="true" class="lucide lucide-check-circle w-4 h-4 text-emerald-400"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg>
+        <span id="toast-message">Ma'lumotlar yangilandi!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SHAXSIY MA'LUMOTLAR KONFIGURATSIYASI
+        // ==========================================
+        const PORTFOLIO_CONFIG = {
+          "name": "Zokirov Johongirbek Ilxomjonov",
+          "brandShort": "Developer",
+          "role": "Andijon Davlat Unversetida Talaba 2-kurs",
+          "location": "O'zbekiston",
+          "bio": "Zamonaviy veb-ilovalar, tezkor interfeyslar va samarali raqamli yechimlar yaratuvchi dasturchiman. Har bir loyihada toza kod, yuqori tezlik va mukammal foydalanuvchi tajribasiga e'tibor qarataman.",
+          "telegram": "@z_007_j_700",
+          "github": "https://github.com",
+          "linkedin": "https://linkedin.com",
+          "instagram": "https://instagram.com",
+          "email": "zokirovjohongir771@gmail.com",
+          "phone": "+998 930675151"
+};
+
+        // Loyihalar ro'yxati (O'zingizning loyihalaringizni shu yerga qo'shishingiz mumkin)
+        const PROJECTS_DATA = [
+            {
+                id: 1,
+                title: "E-Commerce Platforma",
+                category: "web",
+                desc_uz: "Zamonaviy onlayn do'kon: savatcha, to'lov tizimlari integratsiyasi va admin boshqaruv paneli.",
+                desc_en: "Modern online store with shopping cart, payment integration, and full admin dashboard.",
+                tags: ["Next.js", "TypeScript", "Tailwind", "Stripe"],
+                gradient: "from-indigo-600/30 via-purple-600/20 to-slate-900",
+                icon: "shopping-bag",
+                demoUrl: "#",
+                repoUrl: "#"
+            },
+            {
+                id: 2,
+                title: "O'quv Markaz CRM Tizimi",
+                category: "web",
+                desc_uz: "Talabalar davomati, to'lovlar nazorati va o'qituvchilar jadvalini boshqaruvchi veb-ilova.",
+                desc_en: "Web application for managing student attendance, billing, and teacher schedules.",
+                tags: ["React", "Node.js", "PostgreSQL", "Tailwind"],
+                gradient: "from-cyan-600/30 via-blue-600/20 to-slate-900",
+                icon: "bar-chart-3",
+                demoUrl: "#",
+                repoUrl: "#"
+            },
+            {
+                id: 3,
+                title: "Yetkazib Berish Telegram Bot",
+                category: "bot",
+                desc_uz: "Telegram WebApp bilan integratsiya qilingan tezkor buyurtma berish va kuryer boshqaruv boti.",
+                desc_en: "Fast ordering and courier tracking bot integrated with Telegram WebApp.",
+                tags: ["Node.js", "Telegram API", "MongoDB"],
+                gradient: "from-emerald-600/30 via-teal-600/20 to-slate-900",
+                icon: "bot",
+                demoUrl: "#",
+                repoUrl: "#"
+            },
+            {
+                id: 4,
+                title: "SaaS Startup Landing Page",
+                category: "ui",
+                desc_uz: "Yuqori konversiyali, animatsiyalarga boy va barcha qurilmalarga moslashuvchan zamonaviy sayt.",
+                desc_en: "High-converting, animated, and fully responsive landing page for a tech startup.",
+                tags: ["HTML5", "Tailwind CSS", "JavaScript"],
+                gradient: "from-amber-500/25 via-orange-600/20 to-slate-900",
+                icon: "sparkles",
+                demoUrl: "#",
+                repoUrl: "#"
+            },
+            {
+                id: 5,
+                title: "AI Chat & Yordamchi Ilova",
+                category: "web",
+                desc_uz: "Sun'iy intellekt API asosida savollarga javob beruvchi va matn generatsiya qiluvchi platforma.",
+                desc_en: "AI-powered conversational assistant and content generation web interface.",
+                tags: ["React", "OpenAI API", "Tailwind"],
+                gradient: "from-pink-600/25 via-rose-600/20 to-slate-900",
+                icon: "cpu",
+                demoUrl: "#",
+                repoUrl: "#"
+            },
+            {
+                id: 6,
+                title: "Portfolio & Blog Shablon",
+                category: "ui",
+                desc_uz: "Dasturchilar uchun maxsus ishlab chiqilgan minimalist dark-mode portfolio shabloni.",
+                desc_en: "Minimalist dark-mode developer portfolio template engineered for speed.",
+                tags: ["HTML", "Tailwind", "Vercel"],
+                gradient: "from-violet-600/30 via-indigo-600/20 to-slate-900",
+                icon: "code-2",
+                demoUrl: "#",
+                repoUrl: "#"
+            }
+        ];
+
+        // Ko'p tillilik lug'ati (UZ / EN)
+        const TRANSLATIONS = {
+            uz: {
+                nav_home: "Asosiy",
+                nav_about: "Men haqimda",
+                nav_skills: "Ko'nikmalar",
+                nav_projects: "Loyihalar",
+                nav_experience: "Tajriba",
+                nav_contact: "Bog'lanish",
+                nav_hire: "Hamkorlik",
+                hero_available: "Yangi loyihalar uchun ochiqman",
+                hero_greeting: "Assalomu alaykum, men",
+                hero_cta_projects: "Loyihalarimni ko'rish",
+                hero_cta_contact: "Bog'lanish",
+                about_subtitle: "01. Tanishuv",
+                about_title: "Men haqimda",
+                about_heading: "G'oyalarni real va samarali veb-mahsulotlarga aylantiraman",
+                about_p1: "Men zamonaviy veb-texnologiyalar yordamida biznes va startaplar uchun yuqori sifatli veb-saytlar, murakkab boshqaruv panellari (CRM/ERP) hamda Telegram botlar ishlab chiqaman.",
+                about_p2: "Doimiy ravishda yangi texnologiyalarni o'rganish, kod sifatini oshirish va foydalanuvchilar uchun qulay interfeyslar yaratish mening asosiy maqsadimdir.",
+                stat_exp: "Yillik tajriba",
+                stat_projects: "Tugallangan loyihalar",
+                stat_tech: "Texnologiyalar",
+                stat_clients: "Mijozlar mamnuniyati",
+                skills_subtitle: "02. Texnologiyalar",
+                skills_title: "Texnik ko'nikmalar",
+                projects_subtitle: "03. Portfolio",
+                projects_title: "Tanlangan loyihalar",
+                filter_all: "Barchasi",
+                filter_web: "Veb-ilovalar",
+                exp_subtitle: "04. Yo'lim",
+                exp_title: "Tajriba va Ta'lim",
+                exp_1_role: "Freelance Web Developer",
+                exp_1_desc: "Mijozlar uchun zamonaviy veb-saytlar, e-commerce platformalar, CRM tizimlar va integratsiyalashgan Telegram botlar yaratish hamda Vercel/VPS serverlarga joylashtirish.",
+                exp_2_role: "Frontend Dasturchi (Amaliyot & Loyihalar)",
+                exp_2_desc: "React, TypeScript va Tailwind CSS yordamida murakkab foydalanuvchi interfeyslarini ishlab chiqish, REST API bilan ishlash va Git jamoaviy ish jarayonlarini o'zlashtirish.",
+                exp_3_role: "Veb-dasturlash asoslari va Algoritmlar",
+                exp_3_desc: "HTML5, CSS3, JavaScript, ma'lumotlar tuzilmasi va zamonaviy veb-dizayn tamoyillarini chuqur o'rganish.",
+                contact_subtitle: "05. Aloqa",
+                contact_title: "Loyihangiz bormi? Bog'laning!",
+                contact_desc: "Yangi g'oyalar, hamkorlik yoki ish takliflari bo'yicha istalgan vaqtda xabar yozishingiz mumkin.",
+                contact_phone_label: "Telefon",
+                form_name: "Ismingiz",
+                form_contact: "Telegram yoki Email",
+                form_message: "Xabar matni",
+                form_submit: "Xabarni yuborish"
+            },
+            en: {
+                nav_home: "Home",
+                nav_about: "About",
+                nav_skills: "Skills",
+                nav_projects: "Projects",
+                nav_experience: "Experience",
+                nav_contact: "Contact",
+                nav_hire: "Hire Me",
+                hero_available: "Available for new projects",
+                hero_greeting: "Hello, I am",
+                hero_cta_projects: "View My Work",
+                hero_cta_contact: "Get in Touch",
+                about_subtitle: "01. Introduction",
+                about_title: "About Me",
+                about_heading: "Turning ideas into real and scalable web products",
+                about_p1: "I build high-performance websites, complex management dashboards (CRM/ERP), and Telegram bots for businesses and startups using modern web technologies.",
+                about_p2: "Continuously learning new tools, writing clean maintainable code, and crafting intuitive user interfaces are my core priorities.",
+                stat_exp: "Years Experience",
+                stat_projects: "Completed Projects",
+                stat_tech: "Technologies",
+                stat_clients: "Client Satisfaction",
+                skills_subtitle: "02. Tech Stack",
+                skills_title: "Technical Skills",
+                projects_subtitle: "03. Portfolio",
+                projects_title: "Featured Projects",
+                filter_all: "All",
+                filter_web: "Web Apps",
+                exp_subtitle: "04. Journey",
+                exp_title: "Experience & Education",
+                exp_1_role: "Freelance Web Developer",
+                exp_1_desc: "Building modern websites, e-commerce platforms, CRM systems, and integrated Telegram bots for clients, deploying seamlessly on Vercel and cloud servers.",
+                exp_2_role: "Frontend Developer (Projects & Practice)",
+                exp_2_desc: "Developing responsive user interfaces with React, TypeScript, and Tailwind CSS, integrating REST APIs, and collaborating via Git.",
+                exp_3_role: "Web Development Fundamentals & Algorithms",
+                exp_3_desc: "In-depth study of HTML5, CSS3, JavaScript, data structures, and modern UI/UX design principles.",
+                contact_subtitle: "05. Contact",
+                contact_title: "Have a project? Let's talk!",
+                contact_desc: "Feel free to reach out anytime for new ideas, collaborations, or job opportunities.",
+                contact_phone_label: "Phone",
+                form_name: "Your Name",
+                form_contact: "Telegram or Email",
+                form_message: "Message",
+                form_submit: "Send Message"
+            }
+        };
+
+        let currentLang = 'uz';
+        let currentFilter = 'all';
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            applyConfigToDOM();
+            renderProjects('all');
+            setupScrollReveal();
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+        });
+
+        // Apply configuration values to HTML elements
+        function applyConfigToDOM() {
+            const initials = PORTFOLIO_CONFIG.name
+                .split(' ')
+                .map(word => word[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase() || 'DV';
+
+            document.title = `${PORTFOLIO_CONFIG.name} | ${PORTFOLIO_CONFIG.role}`;
+            document.getElementById('nav-logo-initials').textContent = initials;
+            document.getElementById('nav-brand-name').textContent = PORTFOLIO_CONFIG.name.split(' ')[0] || 'Developer';
+            document.getElementById('hero-name').textContent = PORTFOLIO_CONFIG.name;
+            document.getElementById('typing-role').textContent = PORTFOLIO_CONFIG.role;
+            document.getElementById('hero-bio').textContent = PORTFOLIO_CONFIG.bio;
+            document.getElementById('footer-name').textContent = PORTFOLIO_CONFIG.name;
+
+            // Code snippet updates
+            document.getElementById('code-name').textContent = `'${PORTFOLIO_CONFIG.name}'`;
+            document.getElementById('code-role').textContent = `'${PORTFOLIO_CONFIG.role}'`;
+
+            // Social & Contact updates
+            const cleanTg = PORTFOLIO_CONFIG.telegram.replace('@', '');
+            document.getElementById('social-telegram').href = `https://t.me/${cleanTg}`;
+            document.getElementById('social-github').href = PORTFOLIO_CONFIG.github;
+            document.getElementById('social-linkedin').href = PORTFOLIO_CONFIG.linkedin;
+            document.getElementById('social-instagram').href = PORTFOLIO_CONFIG.instagram;
+
+            document.getElementById('contact-tg-text').textContent = PORTFOLIO_CONFIG.telegram.startsWith('@') ? PORTFOLIO_CONFIG.telegram : `@${PORTFOLIO_CONFIG.telegram}`;
+            document.getElementById('contact-email-text').textContent = PORTFOLIO_CONFIG.email;
+            document.getElementById('contact-phone-text').textContent = PORTFOLIO_CONFIG.phone;
+        }
+
+        // Render Projects Grid
+        function renderProjects(filter) {
+            currentFilter = filter;
+            const grid = document.getElementById('projects-grid');
+            const filtered = filter === 'all' 
+                ? PROJECTS_DATA 
+                : PROJECTS_DATA.filter(p => p.category === filter);
+
+            grid.innerHTML = filtered.map(project => `
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <!-- Sleek Gradient Thumbnail Mockup -->
+                        <div class="h-44 bg-gradient-to-br ${project.gradient} p-5 flex flex-col justify-between relative overflow-hidden border-b border-white/5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-md text-xs font-mono text-slate-300 border border-white/10 uppercase">
+                                    ${project.category}
+                                </span>
+                                <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <i data-lucide="${project.icon}" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="font-mono text-xs text-white/60 truncate">
+                                https://${project.title.toLowerCase().replace(/[^a-z0-9]/g, '')}.vercel.app
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">
+                                ${project.title}
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                ${currentLang === 'uz' ? project.desc_uz : project.desc_en}
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                ${project.tags.map(tag => `
+                                    <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs font-mono text-slate-300 border border-white/5">${tag}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Links -->
+                    <div class="px-6 py-4 border-t border-white/5 flex items-center justify-between text-xs font-medium">
+                        <a href="${project.demoUrl}" target="_blank" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Live Demo</span>
+                        </a>
+                        <a href="${project.repoUrl}" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                            <span>Source Code</span>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Filter Projects Handler
+        function filterProjects(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.remove('glass', 'text-slate-300');
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                } else {
+                    btn.classList.add('glass', 'text-slate-300');
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                }
+            });
+            renderProjects(category);
+        }
+
+        // Language Switcher (UZ / EN)
+        function toggleLanguage() {
+            currentLang = currentLang === 'uz' ? 'en' : 'uz';
+            document.getElementById('current-lang-label').textContent = currentLang.toUpperCase();
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (TRANSLATIONS[currentLang][key]) {
+                    el.textContent = TRANSLATIONS[currentLang][key];
+                }
+            });
+
+            renderProjects(currentFilter);
+            showToast(currentLang === 'uz' ? "Til o'zbek tiliga o'zgartirildi" : "Language switched to English");
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Copy Contact Info
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`${text} nusxalandi!`);
+        }
+
+        // Contact Form Submit
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast(currentLang === 'uz' ? "Xabaringiz yuborildi! Tez orada javob beraman." : "Message sent! I'll get back to you soon.");
+        }
+
+        // Toast Notification Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        // Scroll Reveal Observer
+        function setupScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // ==========================================
+        // LIVE CUSTOMIZER & EXPORT TO VERCEL READY FILE
+        // ==========================================
+        function openCustomizer() {
+            document.getElementById('edit-name').value = PORTFOLIO_CONFIG.name;
+            document.getElementById('edit-role').value = PORTFOLIO_CONFIG.role;
+            document.getElementById('edit-bio').value = PORTFOLIO_CONFIG.bio;
+            document.getElementById('edit-tg').value = PORTFOLIO_CONFIG.telegram;
+            document.getElementById('edit-github').value = PORTFOLIO_CONFIG.github;
+            document.getElementById('edit-email').value = PORTFOLIO_CONFIG.email;
+            document.getElementById('edit-phone').value = PORTFOLIO_CONFIG.phone;
+
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomizer() {
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyCustomization() {
+            PORTFOLIO_CONFIG.name = document.getElementById('edit-name').value.trim() || PORTFOLIO_CONFIG.name;
+            PORTFOLIO_CONFIG.role = document.getElementById('edit-role').value.trim() || PORTFOLIO_CONFIG.role;
+            PORTFOLIO_CONFIG.bio = document.getElementById('edit-bio').value.trim() || PORTFOLIO_CONFIG.bio;
+            PORTFOLIO_CONFIG.telegram = document.getElementById('edit-tg').value.trim() || PORTFOLIO_CONFIG.telegram;
+            PORTFOLIO_CONFIG.github = document.getElementById('edit-github').value.trim() || PORTFOLIO_CONFIG.github;
+            PORTFOLIO_CONFIG.email = document.getElementById('edit-email').value.trim() || PORTFOLIO_CONFIG.email;
+            PORTFOLIO_CONFIG.phone = document.getElementById('edit-phone').value.trim() || PORTFOLIO_CONFIG.phone;
+
+            applyConfigToDOM();
+            closeCustomizer();
+            showToast("Ma'lumotlar yangilandi!");
+        }
+
+        function downloadCustomizedHTML() {
+            applyCustomization();
+            // Update the config block inside the raw HTML string so downloaded file keeps changes permanently
+            let fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const configReplacement = `const PORTFOLIO_CONFIG = ${JSON.stringify(PORTFOLIO_CONFIG, null, 12)};`;
+            fullHTML = fullHTML.replace(/const PORTFOLIO_CONFIG = \{[\s\S]*?\};/, configReplacement);
+
+            const blob = new Blob([fullHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("index.html fayli yuklab olindi! Endi Vercel'ga yuklashingiz mumkin.");
+        }
+    </script>
+
+</body></html>
